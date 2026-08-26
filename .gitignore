@@ -1,0 +1,17 @@
+# binari
+idw_cpu
+idw_gpu
+*.o
+
+# output di test / dati generati
+data/*.xyz
+data/*.tif
+data/*.csv
+data/*.vrt
+data/*.asc
+data/*.png
+data/*.aux.xml
+
+# report profiling
+*.ncu-rep
+*.nsys-rep
