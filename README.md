@@ -14,6 +14,31 @@ Z(x,y) = Σ ( Zᵢ / dᵢᵖ ) / Σ ( 1 / dᵢᵖ )
 
 I nodi di output sono indipendenti → un thread CUDA per nodo, con una riduzione sui punti.
 
+## Risultati
+
+Griglia 1024x1024, 5000 punti, *p* = 2, su NVIDIA RTX A6000:
+
+| Versione | Tempo | Speedup | Errore relativo massimo |
+|---|--:|--:|--:|
+| CPU sequenziale (FP64) | 8712 ms | 1x | riferimento |
+| GPU FP64 | 231 ms | 38x | 0 |
+| GPU FP32 | 9,52 ms | 915x | 5e-5 |
+| GPU FP32, shared memory | 8,44 ms | 1032x | 5e-5 |
+| GPU FP32, shared memory, fast-math | **6,70 ms** | **circa 1300x** | 5e-5 |
+
+Provate e scartate: FP16 (10,41 ms, errore 2,2%) e constant memory (62,76 ms).
+
+I tempi GPU sono quelli del solo kernel, misurati con `cudaEvent` su 3 esecuzioni, senza i trasferimenti.
+Lo speedup è calcolato rispetto a un singolo thread CPU: GDAL ha anche una versione multi-thread e SIMD,
+non inclusa nel confronto.
+
+La versione più veloce si ottiene con:
+
+```bash
+make gpu-fast
+./idw_gpu_fast 5000 1024 1024 2.0 --shared
+```
+
 ## Struttura
 
 ```
